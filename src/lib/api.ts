@@ -75,7 +75,7 @@ export async function deleteTodo(id: string) {
 export async function listImages(todoId: string): Promise<TodoImage[]> {
   const rows = check(await supabase.from('todo_images').select('*').eq('todo_id', todoId).order('created_at')) as TodoImage[];
   if (!rows.length) return rows;
-  const signed = check(await supabase.storage.from(BUCKET).createSignedUrls(rows.map((r) => r.path), 3600));
+  const signed = check(await supabase.storage.from(BUCKET).createSignedUrls(rows.map((r) => r.path), 600));
   return rows.map((r, i) => ({ ...r, url: signed?.[i]?.signedUrl }));
 }
 

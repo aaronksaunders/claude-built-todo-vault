@@ -1,8 +1,9 @@
 import { sanitizeText, validateEmailPassword, validateImage, validateTodoInput } from '../src/lib/validation';
 
 describe('validation', () => {
-  it('sanitizes HTML and control characters', () => {
-    expect(sanitizeText('  <script>alert(1)</script>hi\u0000 ')).toBe('alert(1)hi');
+  it('removes control characters, trims, and keeps legitimate "<" and ">"', () => {
+    expect(sanitizeText('  hi\u0000 there ')).toBe('hi there');
+    expect(sanitizeText('if x<5 and y>3')).toBe('if x<5 and y>3');
   });
   it('requires a title and caps length', () => {
     expect(validateTodoInput('   ')).toMatch(/required/);

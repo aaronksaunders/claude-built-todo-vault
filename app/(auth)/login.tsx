@@ -8,7 +8,7 @@ export default function Login() {
       onSubmit={async (email, password) => {
         const v = validateEmailPassword(email, password); if (v) throw new Error(v);
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error('Incorrect email or password.');
       }}
       footer={<><AuthLink href="/forgot">Forgot password?</AuthLink><AuthLink href="/signup">Create an account</AuthLink></>} />
   );

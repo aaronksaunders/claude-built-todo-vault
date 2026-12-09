@@ -5,9 +5,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-const enabled = !!url && !!anon && !url.includes('YOUR-PROJECT') && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+const PW = process.env.SEED_PASSWORD ?? '';
+const enabled = !!url && !!anon && !url.includes('YOUR-PROJECT') && !!process.env.SUPABASE_SERVICE_ROLE_KEY && !!PW;
 const d = enabled ? describe : describe.skip;
-const PW = 'Passw0rd!seed';
 
 // Loaded lazily: supabase-js ships ESM, so a skipped run never needs to import it.
 const mk = () => (require('@supabase/supabase-js') as typeof import('@supabase/supabase-js')).createClient;

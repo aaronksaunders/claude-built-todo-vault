@@ -3,7 +3,6 @@ appId: ${APP_ID}
 env:
   APP_ID: host.exp.Exponent
   APP_URL: exp://localhost:8081
-  PASSWORD: Passw0rd!seed
 ---
 - runFlow: subflows/launch.yaml
 - runFlow:

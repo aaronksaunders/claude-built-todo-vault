@@ -1,10 +1,10 @@
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
-/** Strip HTML tags and control chars; collapse excess whitespace. */
+/** Remove control characters and trim. No HTML stripping: text is only ever rendered as text, and the
+ *  regex approach is bypassable while mangling legitimate input such as "x<5 and y>3". */
 export function sanitizeText(input: string): string {
   return input
-    .replace(/<[^>]*>/g, '')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .trim();
 }

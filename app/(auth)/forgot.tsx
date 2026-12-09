@@ -7,7 +7,7 @@ export default function Forgot() {
     <AuthForm title="Reset password" cta="Send reset email" showPassword={false}
       onSubmit={async (email) => {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address');
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: Linking.createURL('/login') });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: Linking.createURL('/reset') });
         if (error) throw new Error(error.message);
         notify('Email sent', 'If an account exists, a reset link is on its way.');
       }}

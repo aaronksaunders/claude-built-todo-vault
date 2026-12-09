@@ -14,13 +14,15 @@ function Gate() {
   if (!isConfigured) return <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}><Text style={{ fontSize: 16 }}>Supabase isn’t configured. Copy .env.example to .env, fill in EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then restart `npx expo start -c`.</Text></View>;
   if (loading) return <Loading />;
   const inAuth = segments[0] === '(auth)';
-  if (!session && !inAuth) return <Redirect href="/login" />;
+  const inReset = segments[0] === 'reset';
+  if (!session && !inAuth && !inReset) return <Redirect href="/login" />;
   if (session && inAuth) return <Redirect href="/" />;
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="todo/[id]" options={{ title: 'Todo' }} />
+      <Stack.Screen name="reset" options={{ title: 'Reset password' }} />
     </Stack>
   );
 }
