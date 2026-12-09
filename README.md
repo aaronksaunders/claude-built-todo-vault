@@ -2,8 +2,6 @@
 
 A mobile to-do app (login, image uploads, comments, super-admin role) that was **built entirely by Claude Code from a single prompt**. The prompt didn't dictate the stack: **Claude chose Expo (React Native) and Supabase**. It was then reviewed for security and covered with end-to-end tests. This repo is the whole trail: the prompts, the unreviewed output, the findings, and the fixes.
 
-- Video: **TODO: link to last year's original YouTube video** (the original prompt idea)
-- Short: **TODO: link to this year's short**
 - Built by [Clearly Innovative](https://www.clearlyinnovative.com)
 
 ## Branches
