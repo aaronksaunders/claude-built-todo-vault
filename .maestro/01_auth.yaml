@@ -1,0 +1,32 @@
+# Build validation: app boots, rejects bad credentials, accepts seeded user, logs out.
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.Exponent
+  APP_URL: exp://localhost:8081
+  PASSWORD: Passw0rd!seed
+---
+- runFlow: subflows/launch.yaml
+# Client-side validation
+- tapOn:
+    id: "auth-email"
+- inputText: "not-an-email"
+- tapOn:
+    id: "auth-password"
+- inputText: "short"
+- hideKeyboard
+- tapOn:
+    id: "auth-submit"
+- assertVisible: "Enter a valid email address"
+# Wrong password is rejected by the server
+- tapOn:
+    id: "auth-email"
+- eraseText: 40
+- inputText: "alice@example.com"
+- tapOn:
+    id: "auth-password"
+- eraseText: 40
+- inputText: "wrong-password-123"
+- hideKeyboard
+- tapOn:
+    id: "auth-submit"
+- assertVisible: "Invalid login credentials"

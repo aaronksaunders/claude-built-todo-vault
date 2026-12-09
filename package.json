@@ -1,22 +1,80 @@
 {
   "name": "todo-app",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-query": "^5.108.7",
+    "base64-arraybuffer": "^1.0.2",
     "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-image": "~58.0.19",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-linking": "~58.0.17",
+    "expo-notifications": "~58.1.11",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-url-polyfill": "^4.0.0"
   },
   "devDependencies": {
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "babel-jest": "^30.5.2",
+    "dotenv": "^18.0.10",
+    "jest": "^30.5.2",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "dev": "expo start",
+    "test": "jest --watchman=false",
+    "seed": "tsx scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "e2e": "bash scripts/e2e.sh"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "testEnvironment": "node",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/scripts/"
+    ],
+    "transform": {
+      "\\.[jt]sx?$": [
+        "babel-jest",
+        {
+          "presets": [
+            [
+              "@babel/preset-env",
+              {
+                "targets": {
+                  "node": "current"
+                }
+              }
+            ],
+            "@babel/preset-typescript"
+          ]
+        }
+      ]
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(@supabase|tslib|iceberg-js)/)"
+    ]
+  }
 }

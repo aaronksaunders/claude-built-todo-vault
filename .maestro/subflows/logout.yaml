@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "tab-profile"
+- tapOn:
+    id: "logout"
+- extendedWaitUntil:
+    visible:
+      id: "auth-email"
+    timeout: 15000

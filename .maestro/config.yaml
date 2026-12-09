@@ -1,0 +1,3 @@
+# Run all flows in order: maestro test .maestro
+flows:
+  - "0*.yaml"

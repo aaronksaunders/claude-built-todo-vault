@@ -1,0 +1,31 @@
+# Build validation: regular users are scoped to their own data; super admin sees everything.
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.Exponent
+  APP_URL: exp://localhost:8081
+  PASSWORD: Passw0rd!seed
+---
+- runFlow: subflows/launch.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: alice@example.com
+- extendedWaitUntil:
+    visible: "(?s).*Buy groceries.*alice.*"
+    timeout: 15000
+- assertNotVisible: "(?s).*Buy groceries.*bob.*"
+- assertNotVisible:
+    id: "tab-admin"
+- runFlow: subflows/logout.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: admin@example.com
+- assertVisible:
+    id: "tab-admin"
+- tapOn:
+    id: "tab-admin"
+- extendedWaitUntil:
+    visible: "(?s).*Buy groceries.*bob.*"
+    timeout: 15000
+- runFlow: subflows/logout.yaml

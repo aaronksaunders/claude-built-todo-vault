@@ -1,0 +1,34 @@
+# Launches the app and ensures we start logged out.
+# Env: APP_ID (default Expo Go), APP_URL (default Metro on localhost; use todovault:// for a dev/prod build)
+appId: ${APP_ID}
+---
+- launchApp:
+    appId: ${APP_ID}
+    stopApp: true
+- openLink: ${APP_URL}
+# iOS asks "Open in Expo Go?" the first time a link is opened
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+# Wait for either the login screen or the tabs (already signed in)
+- extendedWaitUntil:
+    visible:
+      id: "auth-email|tab-profile"
+    timeout: 90000
+- runFlow:
+    when:
+      visible:
+        id: "tab-profile"
+    commands:
+      - tapOn:
+          id: "tab-profile"
+      - tapOn:
+          id: "logout"
+      - extendedWaitUntil:
+          visible:
+            id: "auth-email"
+          timeout: 15000
+- assertVisible:
+    id: "auth-email"

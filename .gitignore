@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+.env
+.maestro/report.xml
+
+# local tooling
+.claude/
+.maestro/report.xml

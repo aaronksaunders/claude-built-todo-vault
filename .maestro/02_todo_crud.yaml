@@ -1,0 +1,64 @@
+# Build validation: sign in, create a todo, comment on it, see it in the list, delete it.
+appId: ${APP_ID}
+env:
+  APP_ID: host.exp.Exponent
+  APP_URL: exp://localhost:8081
+  PASSWORD: Passw0rd!seed
+---
+- runFlow: subflows/launch.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: alice@example.com
+# Seeded data is visible
+- extendedWaitUntil:
+    visible: "(?s).*Buy groceries.*alice.*"
+    timeout: 15000
+- evalScript: ${output.title = 'E2E todo ' + Date.now()}
+- tapOn:
+    id: "tab-create"
+- tapOn:
+    id: "create-title"
+- inputText: ${output.title}
+- tapOn:
+    id: "create-description"
+- inputText: "created by maestro"
+- hideKeyboard
+- tapOn:
+    id: "create-submit"
+# Lands on the detail screen
+- extendedWaitUntil:
+    visible:
+      id: "comment-input"
+    timeout: 15000
+- assertVisible: "No comments yet."
+- tapOn:
+    id: "comment-input"
+- inputText: "hello from e2e"
+- hideKeyboard
+- tapOn:
+    id: "comment-post"
+- extendedWaitUntil:
+    visible: "hello from e2e"
+    timeout: 10000
+- assertVisible: "You.*"
+# Appears at the top of My Todos (sorted by last updated)
+# iOS has no system back button: swipe from the left edge to pop the detail screen
+- swipe:
+    start: 2%, 50%
+    end: 85%, 50%
+- tapOn:
+    id: "tab-index"
+- assertVisible: "(?s).*${output.title}.*"
+# Clean up: delete the todo
+- tapOn: "(?s).*${output.title}.*"
+- tapOn:
+    id: "todo-delete"
+# Text matching can't reach the native iOS alert button reliably (the comment's "Delete" link
+# also matches), so tap the alert's destructive button by position.
+- tapOn:
+    point: 68%, 57%
+- extendedWaitUntil:
+    notVisible: "(?s).*${output.title}.*"
+    timeout: 10000
+- runFlow: subflows/logout.yaml
