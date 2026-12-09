@@ -1,6 +1,6 @@
 # Todo Vault: what happens after one prompt builds your app
 
-An Expo (React Native) + Supabase to-do app (login, image uploads, comments, super-admin role) that **Claude Code built from a single prompt**, then reviewed for security and covered with end-to-end tests. This repo is the whole trail: the prompts, the unreviewed output, the findings, and the fixes.
+A mobile to-do app (login, image uploads, comments, super-admin role) that was **built entirely by Claude Code from a single prompt**. The prompt didn't dictate the stack: **Claude chose Expo (React Native) and Supabase**. It was then reviewed for security and covered with end-to-end tests. This repo is the whole trail: the prompts, the unreviewed output, the findings, and the fixes.
 
 - Video: **TODO: link to last year's original YouTube video** (the original prompt idea)
 - Short: **TODO: link to this year's short**
@@ -252,7 +252,7 @@ Deliverables
 
 </details>
 
-The model chose Expo + Supabase from the "preferred but flexible" notes, and wrote the SQL migration (RLS and storage policies), the client, the seed script and the tests.
+The prompt's implementation notes were "preferred but flexible" ("React Native (Expo) or Flutter; Supabase or Firebase"). **Claude picked Expo and Supabase**, then wrote the SQL migration (RLS and storage policies), the client, the seed script and the tests.
 
 ## 2. Follow-up prompts
 
