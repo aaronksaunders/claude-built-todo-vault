@@ -309,14 +309,35 @@ It then debugged them from failure screenshots. Things worth knowing if you writ
 
 Run them: start Metro (`npm run dev`), seed the project, then `npm run e2e`. About 2.5 minutes on the iOS simulator.
 
+## What this branch changes (`security/fixes`)
+
+Each fix maps to a finding in the table above.
+
+| # | Fix |
+| --- | --- |
+| 1 | `scripts/seed.ts` refuses to run without `ALLOW_SEED=1`, has no hardcoded password (`SEED_PASSWORD`, or one is generated and printed once), and never promotes an account it didn't create. |
+| 2 | Password reset uses the PKCE flow and a new `/reset` screen that exchanges the code and sets the new password. |
+| 3 | Session tokens are encrypted: a random AES key lives in SecureStore, the ciphertext in AsyncStorage (`src/lib/secureStorage.ts`). |
+| 4 | `supabase/migrations/0002_security_hardening.sql`: `todo_images.path` must be `<uid>/<todo id>/<file>` (RLS check, shape check, unique), and a trigger removes the storage object when an image row is deleted. |
+| 5 | Same migration: `EXECUTE` revoked from `public`/`anon`, re-granted only where policies need it; fixed `search_path` on `touch_updated_at`. |
+| 6 | The bypassable HTML-stripping "sanitiser" is gone (control characters are still removed). |
+| 7 | Login and signup show generic errors. |
+| 8 | Logout clears scheduled reminders and the image cache. |
+| 9 | Dashboard settings (not in code): turn **Confirm email** back on, enable **CAPTCHA** and **leaked-password protection** (may need a paid plan), and keep the redirect allow-list to exact URLs. |
+
+Also: signed image URLs now last 10 minutes, and `profiles.email` is kept in sync with `auth.users`.
+
+**To apply to an existing project:** run `0002_security_hardening.sql` in the SQL editor (it first removes any image rows whose path breaks the new rule).
+
 ## Run it yourself
 
 1. Create a Supabase project and run `supabase/migrations/0001_init.sql` in the SQL editor.
-2. `cp .env.example .env` and fill it in (see the comments in that file).
-3. `npm install`, `npm run seed`, `npm run dev` (then `i` for the iOS simulator).
-4. `npm test` for unit tests (and the RLS integration tests when `.env` is set), `npm run e2e` for Maestro.
+2. Also run `supabase/migrations/0002_security_hardening.sql`.
+3. `cp .env.example .env` and fill it in (see the comments in that file).
+4. `npm install`, then `ALLOW_SEED=1 npm run seed` (note the printed password, or set `SEED_PASSWORD` first), then `npm run dev` (`i` for the iOS simulator).
+5. `npm test` for unit tests (and the RLS integration tests when `.env` and `SEED_PASSWORD` are set), `SEED_PASSWORD=... npm run e2e` for Maestro.
 
-> Use a throwaway project. The seed script on this branch creates `admin@example.com` as SUPER_ADMIN with a known password. The `security/fixes` branch removes that.
+> Use a throwaway project: the seed script creates a SUPER_ADMIN account.
 
 ### Features
 
