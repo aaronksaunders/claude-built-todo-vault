@@ -1,32 +1,327 @@
-# Todo Vault
+# Todo Vault: what happens after one prompt builds your app
 
-Cross-platform (iOS + Android) to-do app built with **Expo (React Native, TypeScript, expo-router)** and **Supabase** (Auth, Postgres + RLS, private Storage).
-Users sign in and see only their own todos (with images and comments). A `SUPER_ADMIN` can view and delete everything.
+An Expo (React Native) + Supabase to-do app (login, image uploads, comments, super-admin role) that **Claude Code built from a single prompt**, then reviewed for security and covered with end-to-end tests. This repo is the whole trail: the prompts, the unreviewed output, the findings, and the fixes.
 
-## Setup
-1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/migrations/0001_init.sql` in the SQL editor (or `supabase db push`). It creates the tables, RLS policies, the private `todo-images` bucket and its storage policies.
-3. `cp .env.example .env` and fill in the URL, anon key and (for seeding/tests only) the service-role key.
-4. `npm install`
-5. `npm run seed` — creates `admin@example.com` (SUPER_ADMIN), `alice@example.com` (5 todos) and `bob@example.com` (3 todos). Password for all: `Passw0rd!seed`.
-6. `npm run dev`, then press `i` / `a`, or scan the QR with Expo Go.
+- Video: **TODO: link to last year's original YouTube video** (the original prompt idea)
+- Short: **TODO: link to this year's short**
+- Built by [Clearly Innovative](https://www.clearlyinnovative.com)
 
-In Supabase → Auth → Providers → Email, turn off "Confirm email" for easier local testing, and add `todovault://` to Auth → URL Configuration → Redirect URLs so password-reset links return to the app.
+## Branches
 
-## Scripts
-| Script | What it does |
+| Branch | What it is |
 | --- | --- |
-| `npm run dev` | Start Expo |
-| `npm run seed` | Seed admin + 2 users with todos, comments, images |
-| `npm test` | Unit tests (validation). RLS/CRUD integration tests run too if `.env` is set and the project is seeded |
-| `npm run typecheck` | `tsc --noEmit` |
+| [`build/original-prompt`](../../tree/build/original-prompt) | The app exactly as Claude generated it from the prompt below, plus the tests. Unreviewed. |
+| `main` | Same code plus this README. |
+| [`security/fixes`](../../tree/security/fixes) | Fixes for the findings from the security review. Compare it with `main` to see exactly what changed. |
 
-## Security model
-- RLS on every table: users access only rows where `user_id = auth.uid()`; `SUPER_ADMIN` (via `is_super_admin()`) can read everything and delete anything. Nobody can edit another user's data, and there is no client write path to `profiles.role`.
-- Images live in a private bucket at `<user id>/<todo id>/<file>`; storage policies allow owner or admin only, and the app displays them via short-lived signed URLs. The bucket enforces JPG/PNG/WebP and 5 MB.
-- The client whitelists fields on writes, strips HTML from text, and validates inputs (`src/lib/validation.ts`). DB check constraints back this up.
-- The service-role key is only used by `scripts/seed.ts` — never put it in an `EXPO_PUBLIC_*` variable.
-- Promote an admin with SQL: `update profiles set role = 'SUPER_ADMIN' where email = '...';`
+## 1. The original prompt
 
-## Features
-Todo CRUD, status and due date, multi-image upload (resized to 1600px JPEG) with full-screen viewer, comments (owner/admin delete), search + status filter + sort, infinite scroll (20/page), pull to refresh, optimistic status/edit updates, status colors, 24h-before-due local notifications, admin tab (users with todo counts, global todos filtered by user/status).
+The prompt is a tightened Bolt.new-style spec ([original gist](https://gist.github.com/aaronksaunders/e3388957cfa0cad50c537eac23113586)). The only message sent to Claude Code was:
+
+> use this prompt to build a mobile app - https://gist.github.com/aaronksaunders/e3388957cfa0cad50c537eac23113586
+
+<details><summary>Full prompt text</summary>
+
+````markdown
+boltv2-prompt.md
+
+MY ORIGINAL PROMPT
+
+i want to create a prompt that i can give to bolt.new to build a mobile application that is basically a todo list that i can upload images to, can leave comments on the todo items and i have to login to access my todo list, users can only view there own todos and there is a super admin that can view everything.
+
+tighten this up so that the tool can be very successful on its own without me introducing new prompts
+
+
+
+RESPONSE
+
+Here’s a tight, self-contained Bolt.new prompt you can paste in to generate the app with minimal follow‑ups.
+
+Title: Mobile To‑Do App with Image Uploads, Comments, and RBAC (User + Super Admin)
+
+Build a cross-platform mobile app (iOS + Android) with a secure backend and database. The app is a personal to‑do manager with image uploads and threaded comments. Users must authenticate to access their own data. A Super Admin role can view and manage all users’ data.
+
+Key Requirements
+
+
+- Auth:
+	- Email/password sign up + login + logout.
+
+	- Password reset via email.
+
+	- Roles: USER and SUPER_ADMIN.
+
+	- Users can only see and modify their own data.
+
+	- SUPER_ADMIN can view, filter, and manage all users and all todos.
+
+
+- Data Models:
+	- User: id, email (unique), password hash, role (USER|SUPER_ADMIN), createdAt.
+
+	- Todo: id, userId (FK User), title (required), description (optional), status (OPEN|IN_PROGRESS|DONE), dueDate (optional), createdAt, updatedAt.
+
+	- TodoImage: id, todoId (FK Todo), url, createdAt.
+
+	- Comment: id, todoId (FK Todo), userId (FK User), body (text), createdAt.
+
+
+- Permissions/Access Control:
+	- USER: Full CRUD on their own todos, images, and comments only.
+
+	- SUPER_ADMIN: Read all users, todos, images, comments; can delete any; cannot change user passwords directly.
+
+
+- Features:
+	- To‑Do CRUD:
+		- Create, read, update, delete todos.
+
+		- Set status and due date.
+
+
+	- Images:
+		- Upload multiple images per todo.
+
+		- Preview thumbnails and tap to view full size.
+
+		- Support delete image from a todo.
+
+
+	- Comments:
+		- Threaded comments under each todo (flat list is fine).
+
+		- Show author (you can display “You” for self), timestamp, and text.
+
+
+	- Lists and Filters:
+		- My Todos screen with search and filters by status and due date.
+
+		- Sort by due date and last updated.
+
+
+	- Admin:
+		- Admin-only screen (visible if role = SUPER_ADMIN):
+			- User list with counts of their todos.
+
+			- Global todos view with filters (by user, status, date range).
+
+			- Ability to delete any todo, image, or comment.
+
+
+
+
+- UX/UI:
+	- Tabs or bottom navigation:
+		- Home (My Todos)
+
+		- Create Todo
+
+		- Profile/Settings
+
+		- Admin (visible only for SUPER_ADMIN)
+
+
+	- Todo detail screen:
+		- Title, description, status selector, due date picker.
+
+		- Image gallery (grid of thumbnails; tap to view).
+
+		- Comments list with add comment input.
+
+
+	- Confirmations for destructive actions (delete todo, image, comment).
+
+	- Empty states and basic error handling.
+
+
+- Storage/Infra:
+	- Use a production-ready auth and database solution (e.g., Supabase or Firebase).
+
+	- Use secure object storage for images (e.g., Supabase Storage or Firebase Storage) with access rules:
+		- Only owner and SUPER_ADMIN can read/write images for a todo.
+
+
+	- Server-side rules/Row Level Security (if Supabase) to enforce:
+		- users can only select/update/delete rows where userId = auth.uid()
+
+		- SUPER_ADMIN bypass via role claim or dedicated policy.
+
+
+
+- API/Backend:
+	- Generate typed API client for the mobile app.
+
+	- Implement server-side validation for all writes.
+
+	- Endpoints or RPCs:
+		- todos: list (scoped), get, create, update, delete
+
+		- images: upload, list by todo, delete
+
+		- comments: list by todo, create, delete (owner or SUPER_ADMIN)
+
+		- admin: list users, list all todos with filters (SUPER_ADMIN only)
+
+
+
+- Security:
+	- Enforce auth on every request.
+
+	- Validate file types (images only: jpg, png, webp) and max size (e.g., 5 MB).
+
+	- Prevent over-posting (only allow whitelisted fields).
+
+	- Sanitize comment text and description.
+
+
+- Performance:
+	- Paginate lists (e.g., 20 items per page) with infinite scroll.
+
+	- Use query caching and optimistic UI updates for create/update/delete.
+
+	- Thumbnail generation for images if supported by storage; otherwise load responsive sizes.
+
+
+- Testing & Quality:
+	- Seed script to create:
+		- 1 SUPER_ADMIN user.
+
+		- 2 regular users with 3–5 todos each, some with images and comments.
+
+
+	- Include basic unit/integration tests for auth, RLS, and CRUD.
+
+
+- Developer Experience:
+	- Provide clear env setup instructions.
+
+	- .env template with required keys.
+
+	- Scripts:
+		- dev (run app + backend)
+
+		- test
+
+		- seed
+
+
+
+- Nice-to-haves (implement if trivial):
+	- Push notifications for due soon (24h) todos.
+
+	- Status color coding (OPEN gray, IN_PROGRESS blue, DONE green).
+
+	- Pull to refresh on lists.
+
+
+Acceptance Criteria
+
+
+- A new user can sign up, login, and only see their own todos.
+
+- A user can create a todo, upload images, and add comments.
+
+- A user cannot access or mutate others’ data.
+
+- SUPER_ADMIN can view all users and all todos and perform deletes globally.
+
+- Image uploads are protected; direct URL access respects permissions.
+
+- All CRUD flows show success/failure states and handle empty/loading states.
+
+Implementation Notes (preferred but flexible)
+
+
+- Tech: React Native (Expo) or Flutter; Supabase or Firebase for backend.
+
+- Use RLS if Supabase; Firebase security rules if Firebase.
+
+- Keep UI simple and clean; prioritize correctness and role enforcement.
+
+Deliverables
+
+
+- Working mobile app with the described features.
+
+- Provisioned backend with security rules/RLS.
+
+- Seeded data and test coverage for core flows.
+
+- README with setup, env, and run instructions.
+````
+
+</details>
+
+The model chose Expo + Supabase from the "preferred but flexible" notes, and wrote the SQL migration (RLS and storage policies), the client, the seed script and the tests.
+
+## 2. Follow-up prompts
+
+Everything after the build, in order, as typed:
+
+1. `can u use the edge browser plugin to sign me into supabase and get the project setup`: Claude opened the dashboard; I signed in myself, then it created the project, ran the migration and wrote the URL and publishable key to `.env`. I pasted the secret key myself.
+2. `cant u launch it in a simulator on this device for me?`
+3. `cant u write an e2e maestro test to do a build validation??`
+4. `can u open a subagent and do a security audit of the solution`
+5. `can u use the edge browser to access the supabase console to continue the security audit`
+6. `do the security review in a clean subagent session with fable so i can see what that finds`
+
+## 3. Security review prompts
+
+Two read-only reviews. The second ran in a clean session on a different model and was **not told** what the first found.
+
+**Review 1 (brief, trimmed).** Read-only audit: do not modify files, run the app or seed script, or open `.env`. Review (1) the SQL migration: every RLS policy on every table and on storage, the SECURITY DEFINER functions, the signup trigger; (2) client code for client-only authorization, filter injection, sanitisation, upload validation, token storage, password-reset deep links; (3) secrets and config: seed script, `.gitignore`, anything that could leak the service key into the bundle; (4) anything else relevant. Verify each suspected issue by reading the exact code before reporting it, and say when something is theoretical. Report prioritised findings with file:line, an exploit scenario and a specific fix, then what is fine, then what could not be verified.
+
+**Review 2 (clean session, different model).**
+
+> Perform an independent, READ-ONLY security review of this Expo / React Native + Supabase project. Do not modify files or run anything, and do not open `.env`. Explore the repo yourself, then review it as a skeptical security engineer: authentication and authorization, schema and RLS, storage access control, secrets, client code, input validation, dependencies and configuration. Verify each suspected issue before reporting it and say when something is theoretical or depends on configuration you cannot see. Report confirmed findings by severity with file:line, an exploit scenario and a fix; then what is sound; then what you could not verify.
+
+I also checked the live Supabase dashboard (policies, bucket settings, auth settings, the Security Advisor) for things neither code review could see.
+
+### Findings
+
+No critical issues. Row-level security matched the code, and tests proved users cannot read or edit each other's data or promote themselves to admin. The private image bucket, 5 MB limit and image-type allow-list were applied as written. The secret key never reached the app bundle or the repo.
+
+| # | Finding | Severity | Found by |
+| --- | --- | --- | --- |
+| 1 | Seed script creates an admin with a hardcoded password **and** promotes any existing account with the admin email (takeover with email confirmation off) | High if run on a real project | Review 2 |
+| 2 | Password reset didn't work end to end and used a hijackable custom-scheme link with the implicit flow | Medium | Both |
+| 3 | Session tokens stored unencrypted (AsyncStorage) though the encrypted store was installed | Medium | Both |
+| 4 | `todo_images.path` not validated: a user could point a record at another user's file; an admin delete could then remove it | Medium | Both (Review 2 found the admin angle) |
+| 5 | SECURITY DEFINER functions executable by the public / signed-in roles (leaked nothing, but needlessly exposed) | Low | Both + dashboard advisor |
+| 6 | HTML-stripping "sanitiser" is bypassable and mangles text like `x<5 and y>3` | Low | Review 1 |
+| 7 | Login errors can reveal whether an account exists | Low | Review 1 |
+| 8 | Scheduled reminders and the image cache are not cleared on logout | Low | Review 2 |
+| 9 | CAPTCHA and leaked-password protection off; email confirmation off for testing | Config | Dashboard check |
+
+This was a quick review of one app, not a penetration test.
+
+## 4. End-to-end test prompts (Maestro)
+
+Prompt: `cant u write an e2e maestro test to do a build validation??`
+
+Claude added test IDs to the UI and wrote three [Maestro](https://maestro.dev) flows in `.maestro/`:
+
+- `01_auth.yaml`: bad-email validation, wrong password rejected.
+- `02_todo_crud.yaml`: log in, create a todo, comment, see it in the list, delete it.
+- `03_rbac.yaml`: a regular user sees only their own todos and no Admin tab; the super admin sees the Admin tab and another user's todos.
+
+It then debugged them from failure screenshots. Things worth knowing if you write your own: Maestro may pick a stray Android emulator over the iOS simulator; a dev server started in CI mode serves stale code; iOS's "Save Password?" prompt can cover the screen; text selectors are regexes (so `(alice)` doesn't match literally) and a list card is one element, so match text anywhere in its label; `back` does nothing on iOS (swipe from the left edge); native alert buttons were easiest to tap by position.
+
+Run them: start Metro (`npm run dev`), seed the project, then `npm run e2e`. About 2.5 minutes on the iOS simulator.
+
+## Run it yourself
+
+1. Create a Supabase project and run `supabase/migrations/0001_init.sql` in the SQL editor.
+2. `cp .env.example .env` and fill it in (see the comments in that file).
+3. `npm install`, `npm run seed`, `npm run dev` (then `i` for the iOS simulator).
+4. `npm test` for unit tests (and the RLS integration tests when `.env` is set), `npm run e2e` for Maestro.
+
+> Use a throwaway project. The seed script on this branch creates `admin@example.com` as SUPER_ADMIN with a known password. The `security/fixes` branch removes that.
+
+### Features
+
+Todo CRUD with status and due date, multi-image upload with a full-screen viewer, comments, search/filter/sort, infinite scroll, pull to refresh, optimistic updates, due-soon local notifications, and an admin tab (all users with todo counts, all todos filtered by user or status).
+
+### Security model (as built)
+
+RLS on every table: users reach only rows where `user_id = auth.uid()`; `SUPER_ADMIN` can read everything and delete anything. Images live in a private bucket at `<user id>/<todo id>/<file>` with owner-or-admin storage policies and signed URLs. No client write path exists for `profiles.role`. The service-role key is used only by the seed script.
